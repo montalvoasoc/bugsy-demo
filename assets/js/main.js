@@ -17,11 +17,14 @@
     gsap.ticker.lagSmoothing(0);
     lenis.stop();
   }
-  const scrollTo = target => lenis ? lenis.scrollTo(target, { offset: -20, duration: 1.4 }) : $(target)?.scrollIntoView({ behavior: 'smooth' });
+  const scrollTo = target => lenis ? lenis.scrollTo(target, { offset: -88, duration: 1.4 }) : $(target)?.scrollIntoView({ behavior: 'smooth' });
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const id = a.getAttribute('href');
     if (id.length < 2 || !$(id)) return;
-    e.preventDefault(); closeMenu(); scrollTo(id);
+    e.preventDefault(); closeMenu(); closeDropdowns();
+    const dd = a.closest('.dd'); if (dd) { dd.classList.add('is-done'); dd.addEventListener('mouseleave', () => dd.classList.remove('is-done'), { once: true }); }
+    if (a.dataset.svc && window.bugsySelectService) window.bugsySelectService(a.dataset.svc);
+    a.blur(); scrollTo(id);
   }));
 
   /* ---------- split headings into words ---------- */
@@ -57,27 +60,36 @@
   if (reduce) {
     loader.remove(); document.body.classList.remove('is-loading');
   } else {
-    // Prefer Higgsfield logo animation; fall back to a GSAP logo build
+    // Intro con el video del logo (Higgsfield); si no arranca, animacion propia del logo
     let started = false;
+    const markVideo = () => {
+      if (started) return; started = true;
+      loader.classList.add('has-video');
+      runCounter(Math.max(1.2, (video.duration || 5) / 1.5 - .2));
+    };
     const useFallback = () => {
       if (started) return; started = true;
+      loader.classList.remove('has-video');
       runCounter(2.2);
       gsap.timeline({ onComplete: () => setTimeout(exitLoader, 350) })
         .fromTo('.lf-gecko', { x: '-60vw', opacity: 1, rotate: -20 }, { x: '-50%', rotate: 0, duration: 1.1, ease: 'power3.out' })
         .to('.lf-gecko', { opacity: 0, duration: .25 }, '+=.05')
         .to('.lf-logo', { clipPath: 'inset(0 0% 0 0)', duration: 1, ease: 'expo.inOut' }, '-=.35');
     };
-    video.addEventListener('canplaythrough', () => {
-      if (started) return; started = true;
-      loader.classList.add('has-video');
-      runCounter(Math.max(1.2, (video.duration || 5) - .2));
-      video.play().catch(() => { loader.classList.remove('has-video'); started = false; useFallback(); });
-    }, { once: true });
-    video.addEventListener('ended', () => setTimeout(exitLoader, 250));
+    const startVideo = () => {
+      if (started) return;
+      video.muted = true; video.playbackRate = 1.5;
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {});
+    };
+    video.addEventListener('playing', markVideo, { once: true });
+    ['loadeddata', 'canplay'].forEach(ev => video.addEventListener(ev, startVideo, { once: true }));
+    video.addEventListener('ended', exitLoader);
+    video.addEventListener('timeupdate', () => { if (video.duration && video.currentTime > video.duration - .35) exitLoader(); });
     video.addEventListener('error', useFallback, true);
-    video.load();
-    setTimeout(useFallback, 1600);      // video too slow → animated fallback
-    setTimeout(exitLoader, 8000);       // hard cap
+    if (video.readyState >= 2) startVideo();
+    setTimeout(() => { if (!started) useFallback(); }, 3000);   // el video no arranco: animacion propia
+    setTimeout(exitLoader, 6000);                               // tope
     loader.addEventListener('click', exitLoader);
   }
 
@@ -90,22 +102,41 @@
       .from('.hero__lead, .hero__ctas', { opacity: 0, y: 30, duration: 1, ease: 'expo.out', stagger: .1 }, .45)
       .from('.stat', { opacity: 0, y: 30, duration: .9, ease: 'expo.out', stagger: .08 }, .6)
       .add(() => $$('.stat b').forEach(b => gsap.to(b, { innerText: +b.dataset.count, duration: 1.6, snap: { innerText: 1 }, ease: 'power2.out' })), .7)
-      .from('.nav', { y: -90, opacity: 0, duration: 1, ease: 'expo.out' }, .4);
+      .from('.nav', { y: -90, opacity: 0, duration: 1, ease: 'expo.out', clearProps: 'transform' }, .4);
   }
   if (reduce) $$('.stat b').forEach(b => b.textContent = b.dataset.count);
 
   /* ---------- nav behaviour ---------- */
   const nav = $('.nav');
   const burger = $('.nav__burger'), menu = $('.menu');
-  let lastY = 0;
+  // menu siempre visible; se vuelve solido al salir de la portada
   ScrollTrigger.create({
     start: 0, end: 'max',
-    onUpdate: self => {
-      const y = self.scroll();
-      nav.classList.toggle('is-solid', y > innerHeight * .7);
-      nav.classList.toggle('is-hidden', y > lastY && y > innerHeight && !menu.classList.contains('is-open'));
-      lastY = y;
-    }
+    onUpdate: self => nav.classList.toggle('is-solid', self.scroll() > innerHeight * .6)
+  });
+  // submenus: hover con mouse; toque/clic en pantallas tactiles
+  $$('.dd').forEach(dd => {
+    const t = $('.dd__toggle', dd);
+    t.addEventListener('click', e => {
+      if (matchMedia('(hover: hover)').matches || dd.classList.contains('is-open')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      closeDropdowns(); dd.classList.add('is-open');
+    }, true);
+    dd.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDropdowns(); document.activeElement.blur(); } });
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.dd')) closeDropdowns(); });
+  // resalta en el menu la seccion visible
+  const sections = [['#inicio', '.hero'], ['#nosotros', '#nosotros, #problema, #soluciones'], ['#servicios', '#servicios'], ['#areas', '#areas'], ['#clientes', '#clientes'], ['#contacto', '#cotizar, #contacto']];
+  sections.forEach(([href, sel]) => {
+    const item = $(`.nav__links .nav__item[href="${href}"]`);
+    if (!item) return;
+    $$(sel).forEach(sec => ScrollTrigger.create({
+      trigger: sec, start: 'top 45%', end: 'bottom 45%',
+      onToggle: st => {
+        if (st.isActive) { $$('.nav__item.is-active').forEach(x => x.classList.remove('is-active')); item.classList.add('is-active'); }
+        else item.classList.remove('is-active');
+      }
+    }));
   });
   burger.addEventListener('click', () => {
     const open = !menu.classList.contains('is-open');
@@ -114,10 +145,21 @@
     menu.setAttribute('aria-hidden', !open);
     open ? lenis?.stop() : lenis?.start();
   });
+  function closeDropdowns() { $$('.dd.is-open').forEach(d => d.classList.remove('is-open')); }
   function closeMenu() {
     if (!menu.classList.contains('is-open')) return;
-    menu.classList.remove('is-open'); burger.setAttribute('aria-expanded', false); lenis?.start();
+    menu.classList.remove('is-open'); burger.setAttribute('aria-expanded', false); menu.setAttribute('aria-hidden', true); lenis?.start();
   }
+
+  /* ---------- video de portada: reproduciendo desde que abre la pagina ---------- */
+  const hv = $('.hero__video');
+  const playHero = () => { hv.muted = true; hv.defaultMuted = true; const p = hv.play(); if (p && p.catch) p.catch(() => {}); };
+  playHero();
+  ['loadedmetadata', 'canplay'].forEach(ev => hv.addEventListener(ev, playHero));
+  hv.addEventListener('pause', () => { if (!document.hidden) setTimeout(playHero, 150); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) playHero(); });
+  // el modo ahorro de bateria del iPhone bloquea el autoplay: arranca al primer toque o scroll
+  ['touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(ev => addEventListener(ev, () => { if (hv.paused) playHero(); }, { passive: true }));
 
   /* ---------- progress gecko ---------- */
   gsap.to('.progress__bar', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
@@ -279,12 +321,14 @@
       .fromTo($('img', card), { scale: 1.15 }, { scale: 1, duration: .9, ease: 'expo.out' }, '<');
   }
   show(SERVICES[0].id, false);
+  // usado por el menu: Servicios > [servicio] muestra su ficha en el cotizador
+  window.bugsySelectService = id => { if (!SERVICES.some(s => s.id === id)) return; pick.value = fSvc.value = id; show(id); };
   pick.addEventListener('change', () => { show(pick.value); if (!fSvc.value || fSvc.value !== pick.value) fSvc.value = pick.value; });
   fSvc.addEventListener('change', () => { if (SERVICES.some(s => s.id === fSvc.value)) { pick.value = fSvc.value; show(fSvc.value); } });
   // service rows elsewhere preselect the quote
   document.querySelectorAll('.svc__row').forEach((row, i) => {
     row.style.cursor = 'pointer';
-    row.addEventListener('click', () => { pick.value = fSvc.value = SERVICES[i].id; show(SERVICES[i].id); document.querySelector('a[href="#cotizar"]').click(); });
+    row.addEventListener('click', () => { pick.value = fSvc.value = SERVICES[i].id; show(SERVICES[i].id); document.querySelector('.nav__cta').click(); });
   });
 
   /* stepper */

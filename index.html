@@ -13,6 +13,7 @@
 <link rel="icon" href="assets/img/gecko.png">
 <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/video/logo-reveal.mp4" as="video" type="video/mp4">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body class="is-loading">
@@ -20,9 +21,8 @@
 <!-- ============ PRELOADER ============ -->
 <div class="loader" aria-hidden="true">
   <div class="loader__stage">
-    <video class="loader__video" muted playsinline preload="auto" poster="">
+    <video class="loader__video" muted autoplay playsinline preload="auto">
       <source src="assets/video/logo-reveal.mp4" type="video/mp4">
-      <source src="https://d8j0ntlcm91z4.cloudfront.net/user_3L9I2OxyYrleGvKpTNGZdZ0nwE9/hf_20261208_003732_deae3df2-c704-4617-be72-c488de9d0995.mp4" type="video/mp4">
     </video>
     <div class="loader__fallback">
       <img class="lf-gecko" src="assets/img/gecko.png" alt="">
@@ -37,32 +37,76 @@
 <!-- scroll progress with crawling gecko -->
 <div class="progress" aria-hidden="true"><div class="progress__bar"></div><img class="progress__gecko" src="assets/img/gecko.png" alt=""></div>
 
-<!-- ============ NAV ============ -->
+<!-- ============ NAV (fijo) ============ -->
 <header class="nav">
   <a href="#inicio" class="nav__logo" aria-label="Bugsy Pest Exclusion, inicio"><img src="assets/img/bugsy-logo.png" alt="Bugsy Pest Exclusion"></a>
   <nav class="nav__links" aria-label="Principal">
-    <a href="#nosotros">Nosotros</a>
-    <a href="#servicios">Servicios</a>
-    <a href="#areas">Áreas</a>
-    <a href="#clientes">Clientes</a>
-    <a href="#cotizar">Cotizar</a>
-    <a href="#contacto">Contacto</a>
+    <a href="#inicio" class="nav__item">Inicio</a>
+    <div class="dd">
+      <a href="#nosotros" class="nav__item dd__toggle" aria-haspopup="true">Nosotros <i class="chev"></i></a>
+      <div class="dd__panel">
+        <a href="#nosotros"><b>Quiénes somos</b><small>30+ años en control de plagas</small></a>
+        <a href="#mision"><b>Misión y valores</b><small>Seguridad, eficiencia, calidad, prevención</small></a>
+        <a href="#problema"><b>El problema</b><small>Los riesgos de una plaga</small></a>
+        <a href="#soluciones"><b>Nuestras soluciones</b><small>Eliminar, prevenir, monitorear</small></a>
+      </div>
+    </div>
+    <div class="dd dd--wide">
+      <a href="#servicios" class="nav__item dd__toggle" aria-haspopup="true">Servicios <i class="chev"></i></a>
+      <div class="dd__panel dd__panel--grid">
+        <a href="#cotizar" data-svc="cucarachas"><b>Control de cucarachas</b><small>Residencial y comercial</small></a>
+        <a href="#cotizar" data-svc="roedores"><b>Control de roedores</b><small>Ratas y ratones</small></a>
+        <a href="#cotizar" data-svc="hormigas"><b>Control de hormigas</b><small>Ataque a la colonia</small></a>
+        <a href="#cotizar" data-svc="mosquitos"><b>Control de mosquitos</b><small>Áreas exteriores y expuestas</small></a>
+        <a href="#cotizar" data-svc="comejen"><b>Tratamiento contra comején</b><small>Obras y estructuras</small></a>
+        <a href="#cotizar" data-svc="preventivo"><b>Programas preventivos</b><small>Contratos de mantenimiento</small></a>
+        <a href="#servicios" class="dd__all">Ver todos los servicios →</a>
+      </div>
+    </div>
+    <a href="#areas" class="nav__item">Áreas</a>
+    <div class="dd">
+      <a href="#clientes" class="nav__item dd__toggle" aria-haspopup="true">Clientes <i class="chev"></i></a>
+      <div class="dd__panel">
+        <a href="#clientes"><b>Empresas que confían</b><small>Nuestros clientes</small></a>
+        <a href="#permisos"><b>Permisos y certificaciones</b><small>Documentación oficial</small></a>
+      </div>
+    </div>
+    <div class="dd">
+      <a href="#contacto" class="nav__item dd__toggle" aria-haspopup="true">Contacto <i class="chev"></i></a>
+      <div class="dd__panel">
+        <a href="#contacto"><b>Contáctanos</b><small>Teléfono, WhatsApp y correos</small></a>
+        <a href="#emergencias"><b>Emergencias 24/7</b><small>Técnico el mismo día</small></a>
+        <a href="#cobertura"><b>Horario y cobertura</b><small>Santo Domingo y Punta Cana</small></a>
+      </div>
+    </div>
   </nav>
   <a class="btn btn--lime nav__cta" href="#cotizar"><span>Cotizar</span></a>
-  <button class="nav__burger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+  <button class="nav__burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
 </header>
-<div class="menu" aria-hidden="true">
-  <a href="#nosotros">Nosotros</a><a href="#servicios">Servicios</a><a href="#areas">Áreas</a><a href="#clientes">Clientes</a><a href="#cotizar">Cotizar</a><a href="#contacto">Contacto</a>
-  <p>809-991-7510</p>
+<div class="menu" id="menu" aria-hidden="true" data-lenis-prevent>
+  <div class="menu__inner">
+    <a href="#inicio" class="menu__top">Inicio</a>
+    <details class="menu__grp"><summary>Nosotros</summary>
+      <a href="#nosotros">Quiénes somos</a><a href="#mision">Misión y valores</a><a href="#problema">El problema</a><a href="#soluciones">Nuestras soluciones</a></details>
+    <details class="menu__grp"><summary>Servicios</summary>
+      <a href="#cotizar" data-svc="cucarachas">Control de cucarachas</a><a href="#cotizar" data-svc="roedores">Control de roedores</a><a href="#cotizar" data-svc="hormigas">Control de hormigas</a><a href="#cotizar" data-svc="mosquitos">Control de mosquitos</a><a href="#cotizar" data-svc="comejen">Tratamiento contra comején</a><a href="#cotizar" data-svc="preventivo">Programas preventivos</a><a href="#servicios">Ver todos →</a></details>
+    <a href="#areas" class="menu__top">Áreas de trabajo</a>
+    <details class="menu__grp"><summary>Clientes</summary>
+      <a href="#clientes">Empresas que confían</a><a href="#permisos">Permisos y certificaciones</a></details>
+    <details class="menu__grp"><summary>Contacto</summary>
+      <a href="#contacto">Contáctanos</a><a href="#emergencias">Emergencias 24/7</a><a href="#cobertura">Horario y cobertura</a></details>
+    <a href="#cotizar" class="btn btn--lime menu__cta"><span>Cotizar ahora</span></a>
+    <p class="menu__phone"><a href="tel:+18099917510">809-991-7510</a> · <a href="https://wa.me/18099917510" target="_blank" rel="noopener">WhatsApp</a></p>
+  </div>
 </div>
 
 <main>
 <!-- ============ HERO ============ -->
 <section class="hero" id="inicio">
   <div class="hero__media">
-    <video class="hero__video" autoplay muted loop playsinline poster="assets/img/hero-fumigador.webp">
+    <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="assets/img/hero-poster.webp" disablepictureinpicture>
+      <source src="assets/video/hero-720.mp4" type="video/mp4" media="(max-width: 860px)">
       <source src="assets/video/hero.mp4" type="video/mp4">
-      <source src="https://d8j0ntlcm91z4.cloudfront.net/user_3L9I2OxyYrleGvKpTNGZdZ0nwE9/hf_20261208_003730_4c6936ee-fc67-42c8-b26e-1189f1450d11.mp4" type="video/mp4">
     </video>
   </div>
   <div class="hero__shade"></div>
@@ -113,7 +157,7 @@
     </figure>
   </div>
 
-  <div class="wrap pillars">
+  <div class="wrap pillars" id="mision">
     <article class="pillar">
       <span class="pillar__n">01</span><h3>Seguridad</h3>
       <ul><li>Productos seguros y certificados</li><li>Protección para personas, mascotas y entorno</li><li>Aplicación responsable y controlada</li></ul>
@@ -134,7 +178,7 @@
 </section>
 
 <!-- ============ PROBLEMA ============ -->
-<section class="problem">
+<section class="problem" id="problema">
   <div class="wrap">
     <p class="eyebrow eyebrow--light">El problema</p>
     <h2 class="h2 h2--light split"><span class="line">Una plaga no es solo</span><span class="line">un insecto. <em>Es un riesgo.</em></span></h2>
@@ -149,7 +193,7 @@
 </section>
 
 <!-- ============ SOLUCIONES ============ -->
-<section class="solutions">
+<section class="solutions" id="soluciones">
   <div class="solutions__panel">
     <div class="wrap solutions__grid">
       <div class="solutions__head">
@@ -218,7 +262,7 @@
     </div>
   </div>
   <div class="wrap">
-    <a class="permits" href="https://drive.google.com/file/d/101NnFWs4KFn86GEKFKu7DzQVzhb9n2lB/view?usp=sharing" target="_blank" rel="noopener">
+    <a class="permits" id="permisos" href="https://drive.google.com/file/d/101NnFWs4KFn86GEKFKu7DzQVzhb9n2lB/view?usp=sharing" target="_blank" rel="noopener">
       <span class="permits__icon">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 8 10v12c0 10 7 18 16 22 9-4 16-12 16-22V10L24 4Z"/><path d="m16 24 6 6 11-12" /></svg>
       </span>
@@ -353,12 +397,12 @@
       </ul>
     </div>
     <div class="contact__cards">
-      <div class="ccard ccard--lime">
+      <div class="ccard ccard--lime" id="emergencias">
         <b>Emergencias 24/7</b>
         <p>¿Plaga fuera de control? Técnico en camino el mismo día en Santo Domingo y Punta Cana.</p>
         <a href="tel:+18099917510">Llamar ahora →</a>
       </div>
-      <div class="ccard">
+      <div class="ccard" id="cobertura">
         <b>Horario de oficina</b>
         <dl><div><dt>Lunes a viernes</dt><dd>8:00 a. m. – 6:00 p. m.</dd></div><div><dt>Sábados</dt><dd>8:00 a. m. – 1:00 p. m.</dd></div><div><dt>Domingos y feriados</dt><dd>Solo emergencias</dd></div></dl>
       </div>
